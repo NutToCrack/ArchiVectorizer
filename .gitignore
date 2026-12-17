@@ -1,0 +1,19 @@
+# data, caches and training artefacts (large, licensed separately)
+data/
+cache_sources/
+checkpoints*/
+weights/
+ArchCAD/
+selftest_out/
+output*/
+*.pth
+
+# secrets
+hugging_face_token.txt
+
+# python
+__pycache__/
+*.pyc
+
+# local backups
+_backup*/
