@@ -152,6 +152,22 @@ Archicad/AutoCAD or PDFs plotted from CAD into `data/vector_sources/` and pass
 lineweights) and PDF stroke widths: 0.2 mm and up counts as 0.30, 0.07 mm and up as
 0.09, thinner as 0.05. Drawings are cached in `cache_sources/`.
 
+Before training, check what the network would see from your files:
+
+```bash
+python gen_pairs.py data/vector_sources --out pairs_out --n 24
+```
+
+writes one panel per tile (degraded input | centerline + end targets | ink
+classes | ground-truth vectors). Every drawn stroke should show a centerline
+with the right weight class and dots on its visible ends; dense hatching should
+be marked as fill. Missing strokes mean the loader skipped an entity; wrong
+weight classes mean the DXF lineweights need setting. Then:
+
+```bash
+python train_vec.py --init checkpoints_fill/best.pth --sources data/vector_sources --out checkpoints_own
+```
+
 The original FloorPlanCAD release (floorplancad.github.io) has SVG vectors and
 loads with `load_svg`; the Hugging Face copy in `data/raw_cad_dataset` has only
 images and boxes, so it is useful only for eyeballing results on real plans.
@@ -261,6 +277,7 @@ per primitive, as GAT-CADNet and SymPoint do on FloorPlanCAD.
 | `vec_extract.py` | maps to primitives; clean-up |
 | `vec_hatch.py` | traced hatching to HATCH objects (direction, spacing, area) |
 | `train_vec.py` | training |
+| `gen_pairs.py` | renders training pairs from your own drawings, to inspect before training |
 | `vectorize.py` | inference CLI |
 | `vec_selftest.py` | checks without a trained network |
 | `eval_real.py` | scores a checkpoint on real vector drawings (FloorPlanCAD SVG, DXF, PDF) |
@@ -272,3 +289,11 @@ per primitive, as GAT-CADNet and SymPoint do on FloorPlanCAD.
 Apache License 2.0 (see [LICENSE](LICENSE)). Third-party code and models:
 [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md). Training data and trained
 checkpoints are not part of this repository.
+
+Checkpoint provenance, for anyone training their own: the default lineage
+(`checkpoints_vec` → `checkpoints_lines` → `checkpoints_fill`) was trained
+purely on the procedural plan and site generators in this repository — no
+external dataset. Experimental checkpoints fine-tuned on FloorPlanCAD or
+ArchCAD-400K (both CC BY-NC) are kept out of any distribution; AEC-Bench
+(Apache 2.0) is the only external training source used for distributed
+weights.

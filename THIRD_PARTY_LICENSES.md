@@ -44,6 +44,11 @@ which are downloaded separately and are not part of this repository.
   **transformers** library (Apache License 2.0) — entourage detection.
 - **PyTorch, OpenCV, scikit-image, SciPy, ezdxf** — under their own licenses.
 
-Training datasets (FloorPlanCAD, ArchCAD-400K, AEC-Bench and others) are not
-part of this repository and keep their own licenses; trained checkpoints are
-not distributed here.
+Training datasets are not part of this repository and keep their own licenses;
+trained checkpoints are not distributed here. Provenance of the checkpoints
+this project trains: the default lineage (`checkpoints_fill` and its parents)
+uses only the procedural generators in this repository. FloorPlanCAD and
+ArchCAD-400K (both CC BY-NC) were used only in experimental checkpoints that
+are never distributed and only for benchmark evaluation. AEC-Bench
+(github.com/nomic-ai/aec-bench, Apache License 2.0) is the one external
+source used to fine-tune distributable weights.
