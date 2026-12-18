@@ -1246,7 +1246,12 @@ def main() -> None:
             from vec_model import load_model
 
             if not os.path.exists(a.ckpt):
-                raise SystemExit(f"No checkpoint at {a.ckpt}. Train one with train_vec.py or pass --ckpt.")
+                fallback = os.path.join("checkpoints_clean", "best.pth")
+                if a.ckpt == ap.get_default("ckpt") and os.path.exists(fallback):
+                    print(f"[model] {a.ckpt} not found, using {fallback}")
+                    a.ckpt = fallback
+                else:
+                    raise SystemExit(f"No checkpoint at {a.ckpt}. Train one with train_vec.py or pass --ckpt.")
             model = load_model(a.ckpt, device).to(memory_format=torch.channels_last)
         return model
 

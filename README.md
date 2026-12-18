@@ -101,6 +101,29 @@ scan, print and compression damage at random, and a quarter of them
 (`--screen-p`) are drawn like CAD screenshots: every pen 1 px wide, so their
 line-weight targets are ignored.
 
+## Requirements
+
+Python 3.11+ and the packages in [requirements.txt](requirements.txt) (install
+torch first, CUDA build only if you have the GPU). The trained checkpoint
+(~510 MB) goes in `checkpoints_fill/` (or `checkpoints_clean/`) next to the
+scripts; the text and entourage detectors download their own weights (~1 GB)
+on first run. The network is small (33 M parameters), so **no GPU is needed**
+to vectorize. Measured with everything on (text, symbols, entourage):
+
+| Input | RTX 4070 Ti | i7-13700K, CPU only |
+|---|---|---|
+| detail sheet, 1375 x 1000 px | - | 2.0 min |
+| dense section, 2048 x 2048 px | 1.2 min | 5.1 min |
+
+Peak memory: 4.2 GB RAM (CPU path), about 5 GB VRAM (GPU path, defaults).
+8 GB of RAM is enough; on a smaller GPU lower `--batch` or run `--device cpu`.
+Most of the CPU time is the entourage detector (people, cars, trees):
+`--no-entourage` cuts the dense section to about 1 min, the tracing network
+itself takes 24 s of it. On a mid-range laptop CPU expect 2-4x the times
+above, so the heaviest sheet stays within 10-20 minutes. Training is another
+matter: one epoch sweep (20 epochs, 500 steps) took 63 min on the RTX 4070 Ti,
+and a day or more on CPU is realistic.
+
 ## Use
 
 ```bash
@@ -232,6 +255,15 @@ break at crossings into several polylines. On real images (FloorPlanCAD screensh
 an entourage sheet with trees, people and courts) vectors cover 99-100% of the ink
 outside text, and all dimension and room labels are found as text.
 
+A second checkpoint, `checkpoints_clean/best.pth`, is the fill model fine-tuned on
+AEC-Bench bid sets (Apache 2.0, the only external data in its lineage) and is the
+better pick for sheets plotted from CAD and rendered or scanned at low resolution:
+on held-out bid-set pages it matches the fill model at 150 DPI ((geom+vend)/2
+0.741 against 0.738) and clearly beats it at 77 DPI with 3x enlargement (0.698
+against 0.646), and it matched or beat the fill model on six production web
+images. Pass `--ckpt checkpoints_clean/best.pth` to choose it; `vectorize.py`
+also falls back to it when `checkpoints_fill/best.pth` is missing.
+
 The first model (text and hatch as classes, plans only; deleted, superseded)
 scored 0.988 / 0.962 / 0.857 / 0.99 on its own, easier validation set; on
 `data/samples/fpcad_tile_00011.png`, scored with the raster metric of the earlier
@@ -296,4 +328,5 @@ purely on the procedural plan and site generators in this repository — no
 external dataset. Experimental checkpoints fine-tuned on FloorPlanCAD or
 ArchCAD-400K (both CC BY-NC) are kept out of any distribution; AEC-Bench
 (Apache 2.0) is the only external training source used for distributed
-weights.
+weights, so both `checkpoints_fill` and `checkpoints_clean` (the fill model
+fine-tuned on AEC-Bench) can themselves be published under Apache 2.0.

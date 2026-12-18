@@ -1,0 +1,15 @@
+# Install torch first from pytorch.org: the CUDA build for a GPU,
+# or the default (CPU) build for a laptop without one.
+torch
+timm
+numpy
+opencv-python
+scipy
+scikit-image
+ezdxf
+PyMuPDF
+easyocr
+
+# Optional, only for the entourage pass (OWLv2 finds people, vehicles, trees);
+# without it the run goes on and skips that pass.
+# transformers
