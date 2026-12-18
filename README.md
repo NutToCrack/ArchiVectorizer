@@ -103,11 +103,7 @@ line-weight targets are ignored.
 
 ## Requirements
 
-Python 3.11+ and the packages in [requirements.txt](requirements.txt) (install
-torch first, CUDA build only if you have the GPU). The trained checkpoint
-(~510 MB) goes in `checkpoints_fill/` (or `checkpoints_clean/`) next to the
-scripts; the text and entourage detectors download their own weights (~1 GB)
-on first run. The network is small (33 M parameters), so **no GPU is needed**
+Python 3.11+. The network is small (33 M parameters), so **no GPU is needed**
 to vectorize. Measured with everything on (text, symbols, entourage):
 
 | Input | RTX 4070 Ti | i7-13700K, CPU only |
@@ -124,15 +120,63 @@ above, so the heaviest sheet stays within 10-20 minutes. Training is another
 matter: one epoch sweep (20 epochs, 500 steps) took 63 min on the RTX 4070 Ti,
 and a day or more on CPU is realistic.
 
+## Install
+
+```bash
+pip install torch --index-url https://download.pytorch.org/whl/cpu   # or the CUDA build
+pip install "archivectorizer @ git+https://github.com/NutToCrack/ArchiVectorizer@v0.1.0"
+```
+
+torch is installed first so you choose the CPU or CUDA build; everything else
+comes with the package. Add `[entourage]` to the second line for the OWLv2
+detector that traces people, vehicles and trees (about 1.5 GB more); without it
+that pass is skipped and the rest runs.
+
+The **trained weights are not in the package**. The first run downloads the one
+it needs (126 MB) from this repository's releases, checks it against a pinned
+SHA-256 and keeps it in a cache (`%LOCALAPPDATA%\archivectorizer\weights` on
+Windows, `~/.cache/archivectorizer` elsewhere; `ARCHIVECTORIZER_CACHE` moves it,
+`ARCHIVECTORIZER_OFFLINE=1` forbids the download). The text and entourage
+detectors fetch their own weights on first use in the same way.
+
+Two models, both free of any non-commercial training data:
+
+| `--ckpt` | What it is best at |
+|---|---|
+| `fill` (default) | scans, photos, web images; best recall on grey and faint ink |
+| `clean` | sheets plotted from CAD, and low-resolution renders |
+
 ## Use
+
+```bash
+archivectorizer plan.png                        # DXF in pixels
+archivectorizer scan.jpg --dpi 300 --scale 100  # DXF in real mm at 1:100
+archivectorizer drawings.pdf --scale 50         # vector pages read exactly
+archivectorizer sheet.jpg --ckpt clean          # the CAD-plotted-sheet model
+```
+
+From Python:
+
+```python
+from archivectorizer import vectorize_image
+
+result = vectorize_image("section.jpg", out_dir="out", dpi=300, scale=50)
+print(result.dxf, result.compare)
+```
+
+Every long option is a keyword with the same default (`ckpt="clean"`,
+`device="cpu"`, `no_entourage=True`, ...); `vectorize()` takes a list or a
+folder and returns one result per drawing. Importing the package does not load
+torch, so a program can check that it is installed cheaply.
+
+In a checkout of this repository the scripts run without installing anything,
+and the `checkpoints_*` folders are used instead of the cache:
 
 ```bash
 python vec_selftest.py                       # stage 2 on perfect maps + loader round trips
 python train_vec.py --epochs 30              # procedural plans and sites only
 python train_vec.py --sources data/vector_sources --procedural-p 0.5 --epochs 40
-python vectorize.py plan.png                 # DXF in pixels
-python vectorize.py scan.jpg --dpi 300 --scale 100   # DXF in real mm at 1:100
-python vectorize.py drawings.pdf --scale 50          # vector pages read exactly
+python vectorize.py plan.png                 # the same CLI, straight from the tree
 ```
 
 Outputs go to `output_vec/`: `name.dxf`, `name.svg`, `name_compare.png` (input |
@@ -189,6 +233,7 @@ weight classes mean the DXF lineweights need setting. Then:
 
 ```bash
 python train_vec.py --init checkpoints_fill/best.pth --sources data/vector_sources --out checkpoints_own
+archivectorizer plan.jpg --ckpt checkpoints_own/best.pth   # --ckpt also takes a path
 ```
 
 The original FloorPlanCAD release (floorplancad.github.io) has SVG vectors and
@@ -255,14 +300,13 @@ break at crossings into several polylines. On real images (FloorPlanCAD screensh
 an entourage sheet with trees, people and courts) vectors cover 99-100% of the ink
 outside text, and all dimension and room labels are found as text.
 
-A second checkpoint, `checkpoints_clean/best.pth`, is the fill model fine-tuned on
+A second checkpoint, `clean`, is the fill model fine-tuned on
 AEC-Bench bid sets (Apache 2.0, the only external data in its lineage) and is the
 better pick for sheets plotted from CAD and rendered or scanned at low resolution:
 on held-out bid-set pages it matches the fill model at 150 DPI ((geom+vend)/2
 0.741 against 0.738) and clearly beats it at 77 DPI with 3x enlargement (0.698
 against 0.646), and it matched or beat the fill model on six production web
-images. Pass `--ckpt checkpoints_clean/best.pth` to choose it; `vectorize.py`
-also falls back to it when `checkpoints_fill/best.pth` is missing.
+images. Pass `--ckpt clean` to choose it.
 
 The first model (text and hatch as classes, plans only; deleted, superseded)
 scored 0.988 / 0.962 / 0.857 / 0.99 on its own, easier validation set; on
@@ -298,19 +342,27 @@ per primitive, as GAT-CADNet and SymPoint do on FloorPlanCAD.
 
 ## Files
 
+The installed package is `archivectorizer/`; the research scripts stay at the
+top of the tree and are not installed.
+
 | File | What |
 |---|---|
-| `vec_core.py` | primitives, drawings, collinear merging, metrics, DXF/SVG export |
-| `vec_sources.py` | procedural plans; DXF, PDF, SVG loaders |
-| `vec_site.py` | procedural site plans with freehand symbols |
-| `vec_text.py` | text detection and removal (EasyOCR), DXF text |
-| `vec_render.py` | drawing to training tile with exact targets; degradations |
-| `vec_model.py` | U-Net and losses |
-| `vec_extract.py` | maps to primitives; clean-up |
-| `vec_hatch.py` | traced hatching to HATCH objects (direction, spacing, area) |
+| `archivectorizer/api.py` | `vectorize_image()` / `vectorize()`, the API other programs call |
+| `archivectorizer/weights.py` | finds the weights: source tree, cache, or pinned download |
+| `archivectorizer/pipeline.py` | inference: the whole run, and the CLI |
+| `archivectorizer/vec_core.py` | primitives, drawings, collinear merging, metrics, DXF/SVG export |
+| `archivectorizer/vec_sources.py` | procedural plans; DXF, PDF, SVG loaders |
+| `archivectorizer/vec_site.py` | procedural site plans with freehand symbols |
+| `archivectorizer/vec_text.py` | text detection and removal (EasyOCR), DXF text |
+| `archivectorizer/vec_render.py` | drawing to training tile with exact targets; degradations |
+| `archivectorizer/vec_model.py` | U-Net and losses |
+| `archivectorizer/vec_extract.py` | maps to primitives; clean-up |
+| `archivectorizer/vec_hatch.py` | traced hatching to HATCH objects (direction, spacing, area) |
+| `archivectorizer/vec_symbol.py`, `vec_entourage.py` | repeated symbols as blocks; people, vehicles, trees |
+| `archivectorizer/vec_pre.py` | enlargement and line enhancement before the network |
 | `train_vec.py` | training |
 | `gen_pairs.py` | renders training pairs from your own drawings, to inspect before training |
-| `vectorize.py` | inference CLI |
+| `vectorize.py` | the CLI, straight from a checkout |
 | `vec_selftest.py` | checks without a trained network |
 | `eval_real.py` | scores a checkpoint on real vector drawings (FloorPlanCAD SVG, DXF, PDF) |
 | `eval_fill.py`, `eval_hatch.py` | fill and hatch-object tests on real renders of PDF pages that keep CAD layers |

@@ -22,7 +22,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 import cv2
 import numpy as np
 
-from vec_core import (
+from archivectorizer.vec_core import (
     DASHDOT,
     DASHED,
     INK_FILL,
@@ -1535,7 +1535,7 @@ def junction_snap(prims: List[Prim], junc: np.ndarray, cfg: ExtractConfig) -> No
     the peak (cfg.junc_move)."""
     from scipy.spatial import cKDTree
 
-    from vec_core import JUNC_L, JUNC_T, JUNC_X
+    from archivectorizer.vec_core import JUNC_L, JUNC_T, JUNC_X
 
     if len(prims) < 2:
         return
@@ -1718,7 +1718,7 @@ def postprocess(prims: List[Prim], cfg: ExtractConfig, uf: Optional[TagUF] = Non
 
 def oracle_maps(tile: dict) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Perfect network outputs from a rendered tile's targets (for testing stage 2)."""
-    from vec_core import NUM_INK
+    from archivectorizer.vec_core import NUM_INK
 
     ink = tile["ink"]
     prob = np.zeros((NUM_INK,) + ink.shape, np.float32)

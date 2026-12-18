@@ -18,7 +18,7 @@ from typing import List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from vec_core import (
+from archivectorizer.vec_core import (
     DASHDOT,
     DASHED,
     MEDIUM,
@@ -627,7 +627,7 @@ def procedural_plan(rng: np.random.Generator) -> Drawing:
 def procedural_drawing(rng: np.random.Generator, site_p: float = 0.35) -> Drawing:
     """A procedural floor plan, or with probability site_p a site plan with freehand symbols."""
     if rng.random() < site_p:
-        from vec_site import procedural_site
+        from archivectorizer.vec_site import procedural_site
 
         return procedural_site(rng)
     return procedural_plan(rng)
@@ -1582,7 +1582,7 @@ def write_drawing_dxf(d: Drawing, path: str) -> None:
     """Writes a drawing to DXF (mm), e.g. to inspect a procedural plan in CAD."""
     import ezdxf
 
-    from vec_core import WEIGHT_LW
+    from archivectorizer.vec_core import WEIGHT_LW
 
     doc = ezdxf.new("R2010", setup=True)
     doc.header["$INSUNITS"] = 4

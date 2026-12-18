@@ -13,7 +13,7 @@ from typing import List, Sequence, Tuple
 
 import numpy as np
 
-from vec_core import DASHED, MEDIUM, SOLID, THICK, THIN, Drawing, DrawingBuilder
+from archivectorizer.vec_core import DASHED, MEDIUM, SOLID, THICK, THIN, Drawing, DrawingBuilder
 
 S_MIN, S_MAX = 0.02, 0.07  # pixels per mm: a 512 px tile shows 7-26 m
 SITE_WORDS = ["TRAWNIK", "PLAC ZABAW", "BOISKO", "TARAS", "OCZKO WODNE", "PARKING", "ZIELEN", "WEJSCIE",

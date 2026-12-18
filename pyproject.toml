@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "archivectorizer"
+version = "0.1.0"
+description = "Architectural drawings as images, out as CAD lines: DXF with pen weights, hatching, symbols and text"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE", "THIRD_PARTY_LICENSES.md"]
+authors = [{ name = "Karol Orzechowski" }]
+keywords = ["cad", "dxf", "vectorization", "architecture", "drawings", "raster-to-vector"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: End Users/Desktop",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Graphics :: Graphics Conversion",
+    "Topic :: Scientific/Engineering :: Image Processing",
+]
+
+# torch is listed without a version so an existing CUDA or CPU build is kept.
+# Install it first from pytorch.org to choose which one you get.
+dependencies = [
+    "torch>=2.1",
+    "timm>=0.9",
+    "numpy>=1.24",
+    "opencv-python>=4.8",
+    "scipy>=1.11",
+    "scikit-image>=0.22",
+    "shapely>=2.0",
+    "ezdxf>=1.1",
+    "PyMuPDF>=1.23",
+    "easyocr>=1.7",
+]
+
+[project.optional-dependencies]
+# OWLv2 finds people, vehicles, chairs and trees for the entourage pass.
+# Without it the run goes on and skips that pass.
+entourage = ["transformers>=4.40"]
+
+[project.urls]
+Homepage = "https://github.com/NutToCrack/ArchiVectorizer"
+Source = "https://github.com/NutToCrack/ArchiVectorizer"
+Issues = "https://github.com/NutToCrack/ArchiVectorizer/issues"
+
+[project.scripts]
+archivectorizer = "archivectorizer.pipeline:main"
+
+[tool.setuptools]
+# The research scripts at the top of the tree (train_vec.py, eval_*.py) are
+# not part of the installed package.
+packages = ["archivectorizer"]

@@ -29,8 +29,8 @@ import cv2
 import numpy as np
 
 from train_vec import INK_PALETTE, TileDataset
-from vec_core import draw_prims
-from vec_sources import load_sources
+from archivectorizer.vec_core import draw_prims
+from archivectorizer.vec_sources import load_sources
 
 
 def main() -> None:

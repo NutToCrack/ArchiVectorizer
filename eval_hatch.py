@@ -35,14 +35,14 @@ import numpy as np
 import torch
 
 from train_vec import predict_batch
-from vec_core import prim_sample
-from vec_extract import ExtractConfig, extract_primitives
-from vec_core import THIN, Prim
-from vec_hatch import _combs, _families, find_hatches, hatch_lines
-from vec_model import load_model
-from vec_pdfreal import RealPdfTiles
-from vec_render import centerline_mask
-from vec_sources import load_pdf_pages
+from archivectorizer.vec_core import prim_sample
+from archivectorizer.vec_extract import ExtractConfig, extract_primitives
+from archivectorizer.vec_core import THIN, Prim
+from archivectorizer.vec_hatch import _combs, _families, find_hatches, hatch_lines
+from archivectorizer.vec_model import load_model
+from archivectorizer.vec_pdfreal import RealPdfTiles
+from archivectorizer.vec_render import centerline_mask
+from archivectorizer.vec_sources import load_pdf_pages
 
 
 def hatch_mask(hatch: np.ndarray, size: int, width: int) -> np.ndarray:
@@ -159,7 +159,7 @@ def main() -> None:
             k_h, n = on_mask(removed, Hd, ign)
             k_l, _ = on_mask(removed, L, ign)
             S["rep"] += n; S["rep_h"] += k_h; S["rep_l"] += k_l
-            from vec_core import Prim
+            from archivectorizer.vec_core import Prim
             pat = [Prim("line", h.w, sg) for h in hs for sg in hatch_lines(h)]
             k_p, n_p = on_mask(pat, Hd, ign)
             k_i, _ = on_mask(pat, cv2.dilate(dark.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0, ign)
@@ -183,7 +183,7 @@ def main() -> None:
                 img = cv2.cvtColor(t["plain"], cv2.COLOR_GRAY2BGR)
                 gt = img.copy(); gt[H] = (0, 0, 230); gt[L & dark] = (200, 120, 0)
                 res = np.full_like(img, 255)
-                from vec_core import draw_prims
+                from archivectorizer.vec_core import draw_prims
                 draw_prims(res, kept, color=(0, 0, 0))
                 draw_prims(res, pat, color=(0, 160, 0))
                 for h in hs:

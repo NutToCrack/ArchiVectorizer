@@ -2,11 +2,14 @@
 
 ## Real-ESRGAN (BSD 3-Clause)
 
-`vec_pre.py` contains a reimplementation of the compact VGG-style
-super-resolution network (`SRVGGNetCompact`) from
+`archivectorizer/vec_pre.py` contains a reimplementation of the compact
+VGG-style super-resolution network (`SRVGGNetCompact`) from
 [xinntao/Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN), and loads its
-released weights (`realesr-animevideov3.pth`, `realesr-general-x4v3.pth`),
-which are downloaded separately and are not part of this repository.
+released weights (`realesr-animevideov3.pth`, `realesr-general-x4v3.pth`).
+Those two weight files are not part of this repository; unchanged copies are
+attached to this project's releases, under the licence below, so that an
+installed copy can fetch them without a second source. They were published at
+Real-ESRGAN release v0.2.5.0.
 
 > Copyright (c) 2021, Xintao Wang
 > All rights reserved.

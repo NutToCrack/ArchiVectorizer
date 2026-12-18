@@ -19,10 +19,10 @@ import time
 import cv2
 import numpy as np
 
-from vec_core import draw_prims, prim_endpoints, vector_metrics
-from vec_extract import extract_primitives, oracle_maps
-from vec_render import sample_tile
-from vec_sources import load_dxf, load_pdf, procedural_drawing, procedural_plan, write_drawing_dxf
+from archivectorizer.vec_core import draw_prims, prim_endpoints, vector_metrics
+from archivectorizer.vec_extract import extract_primitives, oracle_maps
+from archivectorizer.vec_render import sample_tile
+from archivectorizer.vec_sources import load_dxf, load_pdf, procedural_drawing, procedural_plan, write_drawing_dxf
 
 KEYS = ("geom_f1", "cls_f1", "end_f1", "frag")
 

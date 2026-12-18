@@ -23,7 +23,9 @@ import numpy as np
 
 METHODS = ("cubic", "lanczos", "usm", "gamma", "nlm", "sr", "srgen")
 
-WEIGHTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "weights", "realesrgan")
+WEIGHTS_DIR = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "weights", "realesrgan"
+)
 SR_MODELS = {  # name: (file, num_conv)
     "sr": ("realesr-animevideov3.pth", 16),
     "srgen": ("realesr-general-x4v3.pth", 32),
@@ -65,10 +67,10 @@ def _sr_net(name: str, device=None):
                 out = m(out)
             return self.upsampler(out) + F.interpolate(x, scale_factor=self.upscale, mode="nearest")
 
+    from archivectorizer.weights import sr_weight
+
     fname, num_conv = SR_MODELS[name]
-    path = os.path.join(WEIGHTS_DIR, fname)
-    if not os.path.exists(path):
-        raise FileNotFoundError(f"{path} missing: download it from github.com/xinntao/Real-ESRGAN releases v0.2.5.0")
+    path = sr_weight(fname)
     sd = torch.load(path, map_location="cpu", weights_only=True)
     sd = sd.get("params", sd.get("params_ema", sd))
     net = SRVGGNetCompact(num_conv)

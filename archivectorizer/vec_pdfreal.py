@@ -20,9 +20,9 @@ from typing import List, Sequence
 import cv2
 import numpy as np
 
-from vec_core import Prim, prim_sample
-from vec_render import _random_anchor, random_style, render_scene, transform_drawing
-from vec_sources import load_sources
+from archivectorizer.vec_core import Prim, prim_sample
+from archivectorizer.vec_render import _random_anchor, random_style, render_scene, transform_drawing
+from archivectorizer.vec_sources import load_sources
 
 KPT = 25.4 / 72.0  # mm per PDF point
 
@@ -117,7 +117,7 @@ class RealPdfTiles:
         opened = {}
         for f in files:
             if "#" in f:  # one page of a large PDF ("path#page", page from 0), layers kept
-                from vec_sources import load_pdf_pages
+                from archivectorizer.vec_sources import load_pdf_pages
 
                 for d in load_pdf_pages([f], verbose=False):
                     if d.pdf_path not in opened:
@@ -234,7 +234,7 @@ class RealPdfTiles:
             # preparation method; the network gets the JPEG'd and prepared one
             net_img = img
             if self.jpeg_q or self.pre != "cubic":
-                from vec_pre import jpeg, prepare
+                from archivectorizer.vec_pre import jpeg, prepare
 
                 net_img = prepare(jpeg(small, self.jpeg_q) if self.jpeg_q else small, size, self.pre)
             out = dict(image=net_img, prims=prims, ignore=ignore, lowres_k=r, aa=aa, name=d.name,

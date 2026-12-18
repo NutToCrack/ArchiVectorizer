@@ -27,7 +27,7 @@ from typing import List, Optional, Sequence, Tuple
 import cv2
 import numpy as np
 
-from vec_core import SOLID, THICK, Prim, prim_length, prim_sample
+from archivectorizer.vec_core import SOLID, THICK, Prim, prim_length, prim_sample
 
 
 @dataclass(eq=False)

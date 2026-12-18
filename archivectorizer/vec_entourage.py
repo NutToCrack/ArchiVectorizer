@@ -23,7 +23,7 @@ from typing import List, Optional, Sequence, Tuple
 import cv2
 import numpy as np
 
-from vec_core import Prim, prim_sample
+from archivectorizer.vec_core import Prim, prim_sample
 
 PROMPTS = (
     ("person", "a drawing of a person"),
@@ -101,7 +101,7 @@ def detect(gray: np.ndarray, device, thr: float = 0.15, win: int = 320, max_shar
 
 
 def _freehand_cfg(f: float):
-    from vec_extract import ExtractConfig
+    from archivectorizer.vec_extract import ExtractConfig
 
     cfg = ExtractConfig()
     cfg.chain_merge = False
@@ -132,9 +132,9 @@ def trace(gray: np.ndarray, box: Box, f: float, model, device, pad: float = 0.12
           tone_lo: int = 150, tone_hi: int = 238, min_tone_px: float = 20.0):
     """Freehand primitives and grey tones of one box, in the working pixels of the main
     pass (the image enlarged f times). Returns (prims, tones [(polygon (n,2), grey)], area box)."""
-    from vec_extract import extract_primitives
-    from vec_pre import super_resolve
-    from vectorize import predict_maps
+    from archivectorizer.vec_extract import extract_primitives
+    from archivectorizer.vec_pre import super_resolve
+    from archivectorizer.pipeline import predict_maps
 
     H, W = gray.shape
     mx, my = pad * (box.x1 - box.x0) + 3, pad * (box.y1 - box.y0) + 3

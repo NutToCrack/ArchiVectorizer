@@ -14,6 +14,12 @@ hugging_face_token.txt
 # python
 __pycache__/
 *.pyc
+build/
+dist/
+*.egg-info/
 
 # local backups
 _backup*/
+
+# superseded standalone prototype, kept locally
+legacy/

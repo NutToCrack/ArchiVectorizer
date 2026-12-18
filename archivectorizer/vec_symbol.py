@@ -30,7 +30,7 @@ from typing import List, Sequence, Tuple
 import cv2
 import numpy as np
 
-from vec_core import Prim, prim_sample
+from archivectorizer.vec_core import Prim, prim_sample
 
 
 @dataclass
@@ -70,7 +70,7 @@ def find_symbol_groups(gray: np.ndarray, ncc_thr: float = 0.75, min_matches: int
 
     exclude: polygons (n, 2) in input px, detected text: words repeat too, but they
     are the text pass's to handle, not blocks."""
-    from vectorize import ink_threshold
+    from archivectorizer.pipeline import ink_threshold
 
     ink = (gray < ink_threshold(gray)).astype(np.float32)
     dens = cv2.boxFilter(ink, -1, (7, 7))
@@ -198,7 +198,7 @@ def claim(main: Sequence[Prim], groups: Sequence[SymbolGroup], f: float, ink: np
     the ink: correlation finds near-copies too (one dimension figure for another), so a
     placement where the block's strokes do not land on drawn ink (min_on_ink of their
     points, ink widened 2 px) is dropped the same way."""
-    from vec_entourage import inside_share
+    from archivectorizer.vec_entourage import inside_share
 
     boxes, owner_group = [], []
     for gi, g in enumerate(groups):

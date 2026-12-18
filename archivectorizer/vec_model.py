@@ -15,7 +15,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from vec_core import INK_THICK, INK_THIN, NUM_INK, NUM_JUNC
+from archivectorizer.vec_core import INK_THICK, INK_THIN, NUM_INK, NUM_JUNC
 
 IMAGENET_MEAN = (0.485, 0.456, 0.406)
 IMAGENET_STD = (0.229, 0.224, 0.225)

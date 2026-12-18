@@ -32,10 +32,10 @@ import numpy as np
 import torch
 
 from train_vec import TileDataset, predict_batch
-from vec_core import draw_prims, vector_metrics
-from vec_extract import ExtractConfig, extract_primitives
-from vec_model import load_model
-from vec_sources import SOURCE_EXTS, load_sources
+from archivectorizer.vec_core import draw_prims, vector_metrics
+from archivectorizer.vec_extract import ExtractConfig, extract_primitives
+from archivectorizer.vec_model import load_model
+from archivectorizer.vec_sources import SOURCE_EXTS, load_sources
 
 KEYS = ("geom_f1", "cls_f1", "end_f1", "vend_f1", "frag")
 
@@ -84,7 +84,7 @@ def main() -> None:
         files = [files[i] for i in sorted(pick)]
     drawings = load_sources(files, verbose=False) if files else []
     if a.archcad:
-        from vec_sources import load_archcad
+        from archivectorizer.vec_sources import load_archcad
 
         drawings += load_archcad(a.archcad, n=a.archcad_n, split="eval", seed=1)
     if not drawings:
@@ -99,7 +99,7 @@ def main() -> None:
                      lowres_p=1.0 if a.lowres_k > 0 else 0.0, lowres_k=(a.lowres_k, a.lowres_k), alias_p=a.alias_p,
                      scale=a.dpi / 25.4 * (a.lowres_k if a.lowres_k > 0 else 1.0) if a.dpi > 0 else None)
     if a.real_pdf:
-        from vec_pdfreal import RealPdfTiles
+        from archivectorizer.vec_pdfreal import RealPdfTiles
 
         ds = RealPdfTiles(files, a.tiles, a.seed, size=a.tile, dpi=a.dpi or 150.0, k=a.lowres_k or 1.0,
                           alias_p=a.alias_p, pre=a.pre, jpeg_q=a.jpeg)

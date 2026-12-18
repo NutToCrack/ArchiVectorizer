@@ -33,11 +33,11 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader, Dataset
 
-from vec_core import NUM_INK, draw_prims, vector_metrics
-from vec_extract import ExtractConfig, extract_primitives
-from vec_model import DenseVectorLoss, DenseVectorNet, normalize_gray
-from vec_render import sample_tile
-from vec_sources import load_sources, procedural_drawing
+from archivectorizer.vec_core import NUM_INK, draw_prims, vector_metrics
+from archivectorizer.vec_extract import ExtractConfig, extract_primitives
+from archivectorizer.vec_model import DenseVectorLoss, DenseVectorNet, normalize_gray
+from archivectorizer.vec_render import sample_tile
+from archivectorizer.vec_sources import load_sources, procedural_drawing
 
 INK_PALETTE = np.array([[255, 255, 255], [200, 110, 0], [0, 140, 0], [20, 20, 20], [170, 170, 255]], np.uint8)
 
@@ -211,16 +211,16 @@ def main() -> None:
     sources = load_sources(a.sources) if a.sources else []
     sources = sources * max(1, a.sources_repeat)  # the same objects, listed again: sampled more often
     if a.no_dense_fill:
-        import vec_render
+        from archivectorizer import vec_render
 
         os.environ["VEC_DENSE_FILL"] = "0"  # loader workers import vec_render afresh
         vec_render.DENSE_GROUPS_FILL = False
     if a.layered_pages:
-        from vec_sources import load_pdf_pages
+        from archivectorizer.vec_sources import load_pdf_pages
 
         sources += load_pdf_pages(a.layered_pages) * max(1, a.layered_repeat)
     if a.archcad:
-        from vec_sources import load_archcad
+        from archivectorizer.vec_sources import load_archcad
 
         sources += load_archcad(a.archcad, n=a.archcad_n, split="train")
     p_proc = a.procedural_p if sources else 1.0
@@ -253,7 +253,7 @@ def main() -> None:
 
     pdf_tiles = []
     if a.val_real_pdf:
-        from vec_pdfreal import RealPdfTiles
+        from archivectorizer.vec_pdfreal import RealPdfTiles
 
         files = []
         for src in a.val_real_pdf:

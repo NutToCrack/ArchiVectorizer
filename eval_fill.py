@@ -24,11 +24,11 @@ import numpy as np
 import torch
 
 from train_vec import predict_batch
-from vec_core import INK_FILL
-from vec_model import load_model
-from vec_pdfreal import RealPdfTiles
-from vec_render import _hatch_areas_dense, centerline_mask
-from vec_sources import load_pdf_pages
+from archivectorizer.vec_core import INK_FILL
+from archivectorizer.vec_model import load_model
+from archivectorizer.vec_pdfreal import RealPdfTiles
+from archivectorizer.vec_render import _hatch_areas_dense, centerline_mask
+from archivectorizer.vec_sources import load_pdf_pages
 
 
 def hatch_mask(hatch: np.ndarray, size: int, width: int) -> np.ndarray:
@@ -66,7 +66,7 @@ def main() -> None:
                       hatch_anchor_p=a.hatch_anchor_p)
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model = load_model(a.ckpt, dev).to(dev).eval()
-    from vectorize import fill_regions
+    from archivectorizer.pipeline import fill_regions
 
     S = dict(d=0, d_net=0, d_fill=0, h=0, h_net=0, h_fill=0, l=0, l_net=0, l_fill=0, p_net=0, pn_ok=0, p_fill=0, pf_ok=0, tiles_h=0)
     shown = []

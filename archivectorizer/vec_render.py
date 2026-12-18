@@ -26,7 +26,7 @@ from typing import List, Optional, Sequence, Tuple
 import cv2
 import numpy as np
 
-from vec_core import (
+from archivectorizer.vec_core import (
     DASHDOT,
     DASHED,
     INK_BG,

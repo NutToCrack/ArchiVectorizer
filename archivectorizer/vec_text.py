@@ -17,7 +17,7 @@ from typing import List, Sequence, Tuple
 import cv2
 import numpy as np
 
-from vec_core import Prim, prim_sample
+from archivectorizer.vec_core import Prim, prim_sample
 
 
 @dataclass
